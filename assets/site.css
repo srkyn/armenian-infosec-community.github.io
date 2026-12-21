@@ -216,6 +216,8 @@ ul { padding: 0; list-style: none; }
   .tl-grid .dot, .tl-grid .dot-next { position: absolute; left: 0; top: 4px; margin: 0; }
 }
 @media (max-width: 760px) {
+  /* Leave room for the sticky navigation when it wraps onto multiple rows. */
+  section, article { scroll-margin-top: 184px; }
   .split { grid-template-columns: minmax(0, 1fr); }
   .info > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }

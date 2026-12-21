@@ -8,7 +8,7 @@ links.push(['projects.html#project-1','projects.html#ctf'],['projects.html#proje
   for(const engine of [chromium,webkit]){
     const browser=await engine.launch();
     console.log(engine.name(), browser.version());
-    for(const width of [1440,390]){
+    for(const width of [1440,390,320,768]){
       const page=await browser.newPage({viewport:{width,height:844}, reducedMotion:'reduce'});
       page.setDefaultTimeout(4000);
       page.on('pageerror',e=>{console.log(e.message);failures++});
@@ -18,7 +18,7 @@ links.push(['projects.html#project-1','projects.html#ctf'],['projects.html#proje
           try {
             await page.goto(base+root+start,{waitUntil:'commit'});
             for(const [step,prefix] of [root,other,root].entries()){
-              await page.waitForURL(base+prefix+target);
+              await page.waitForURL(base+prefix+target,{waitUntil:'commit'});
               await page.waitForLoadState('load');
               await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
               const result=await page.evaluate(()=>{
@@ -30,7 +30,7 @@ links.push(['projects.html#project-1','projects.html#ctf'],['projects.html#proje
               const [top,header,height]=result;
               if(top<header-1 || top>=height){console.log('OBSCURED',width,prefix+target,result);failures++;}
               const next=prefix===root?other:root;
-              assert.equal(await page.locator('.lang').getAttribute('href'),next+target);
+              assert.equal(await page.locator('.lang').evaluate(a=>a.href),base+next+target);
               if(step===2) break;
               await page.locator('.lang').click();
             }
