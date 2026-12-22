@@ -1,0 +1,23 @@
+name: Check homepage mascot loading
+on:
+  push:
+    branches: [qa/lazy-load-mascot]
+permissions:
+  contents: read
+jobs:
+  browsers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    container: mcr.microsoft.com/playwright:v1.55.0-noble
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - run: npm install --no-save --ignore-scripts playwright@1.55.0
+      - name: Compare before and after in Chromium and WebKit
+        run: |
+          git worktree add --detach /tmp/mascot-baseline HEAD~2
+          python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/site.log 2>&1 &
+          python3 -m http.server 8081 --bind 127.0.0.1 --directory /tmp/mascot-baseline >/tmp/baseline.log 2>&1 &
+          node check-mascot.cjs
